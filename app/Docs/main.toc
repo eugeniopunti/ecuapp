@@ -1,0 +1,86 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{\numberline {1}Introducción}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Antecedentes}{2}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objetivos}{2}{section.1.2}%
+\contentsline {chapter}{\numberline {2}Marco Teórico}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Marco Teórico}{4}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Fundamentos de Control de Motor}{4}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Ciclo de Cuatro Tiempos}{4}{subsection.2.2.1}%
+\contentsline {subsubsection}{Fase de Admisión}{4}{section*.6}%
+\contentsline {subsubsection}{Fase de Compresión}{4}{section*.7}%
+\contentsline {subsubsection}{Fase de Explosión}{5}{section*.8}%
+\contentsline {subsubsection}{Fase de Escape}{5}{section*.9}%
+\contentsline {subsection}{\numberline {2.2.2}Parámetros Críticos de Control}{6}{subsection.2.2.2}%
+\contentsline {subsubsection}{Presión de Admisión}{6}{section*.10}%
+\contentsline {subsubsection}{Avance de Encendido}{6}{section*.11}%
+\contentsline {subsubsection}{Tiempo de Inyección}{7}{section*.12}%
+\contentsline {section}{\numberline {2.3}Mapas de Control}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Mapa Principal de Inyección}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Mapa de Avance de Encendido}{8}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Estructura de los Mapas}{8}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Calibración de Mapas}{8}{subsection.2.3.4}%
+\contentsline {subsection}{\numberline {2.3.5}Interfaces de Comunicación}{9}{subsection.2.3.5}%
+\contentsline {subsection}{\numberline {2.3.6}Procesamiento en Tiempo Real}{9}{subsection.2.3.6}%
+\contentsline {chapter}{\numberline {3}Diseño del Sistema}{10}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Arquitectura General}{10}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Sistema de Control Central}{10}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Plataforma de Desarrollo}{10}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Arquitectura del Sistema}{10}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Sistema de Control}{11}{subsection.3.2.3}%
+\contentsline {subsubsection}{Control de Inyección}{11}{section*.15}%
+\contentsline {subsubsection}{Control de Encendido}{11}{section*.16}%
+\contentsline {subsection}{\numberline {3.2.4}Sistema de Drivers de Potencia}{11}{subsection.3.2.4}%
+\contentsline {subsubsection}{Driver de Inyectores}{11}{section*.17}%
+\contentsline {subsubsection}{Driver de Encendido}{11}{section*.18}%
+\contentsline {subsection}{\numberline {3.2.5}Interfaces de Comunicación}{11}{subsection.3.2.5}%
+\contentsline {subsubsection}{Protocolo de Comunicación USB}{11}{section*.19}%
+\contentsline {subsubsection}{Comunicación Bluetooth}{12}{section*.20}%
+\contentsline {subsection}{\numberline {3.2.6}Optimización del Sistema}{12}{subsection.3.2.6}%
+\contentsline {subsubsection}{Gestión de Recursos}{12}{section*.21}%
+\contentsline {subsubsection}{Rendimiento del Sistema}{12}{section*.22}%
+\contentsline {section}{\numberline {3.3}Subsistema de Sensores}{12}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Sensor de Temperatura de Admisión}{12}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Sensor de Temperatura del Motor}{12}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Sensor de Presión de Admisión (MAP)}{12}{subsection.3.3.3}%
+\contentsline {subsection}{\numberline {3.3.4}Sonda Lambda}{12}{subsection.3.3.4}%
+\contentsline {subsection}{\numberline {3.3.5}Encoder de RPM}{12}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Sensor de Posición del Acelerador (TPS)}{12}{subsection.3.3.6}%
+\contentsline {section}{\numberline {3.4}Subsistema de Control}{12}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Driver de Encendido}{12}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Driver de Inyectores}{12}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Mapas de control}{12}{subsection.3.4.3}%
+\contentsline {section}{\numberline {3.5}Software de Control}{12}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Firmware de la ECU}{12}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Aplicaci\'on de Monitoreo y Control}{13}{subsection.3.5.2}%
+\contentsline {subsubsection}{Prop\'osito y alcance}{13}{section*.23}%
+\contentsline {subsubsection}{Tecnolog\'ias y arquitectura}{13}{section*.24}%
+\contentsline {subsubsection}{Comunicaci\'on con la ECU}{14}{section*.26}%
+\contentsline {subsubsection}{Telemetr\'ia y dashboard}{15}{section*.28}%
+\contentsline {subsubsection}{Par\'ametros de control}{16}{section*.29}%
+\contentsline {subsubsection}{Edici\'on de mapas}{16}{section*.31}%
+\contentsline {subsubsection}{Perfiles y sincronizaci\'on}{16}{section*.32}%
+\contentsline {subsubsection}{Datalogger}{17}{section*.33}%
+\contentsline {subsubsection}{Flujo de uso}{17}{section*.34}%
+\contentsline {subsubsection}{Pruebas de software y estado de validaci\'on}{18}{section*.35}%
+\contentsline {subsubsection}{Limitaciones actuales y trabajo pendiente}{18}{section*.36}%
+\contentsline {chapter}{\numberline {4}Desarrollo Iterativo del Sistema}{19}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Fase Inicial}{19}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Evolución del Diseño}{19}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Optimización y Refinamiento}{19}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Implementación Final}{20}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Pruebas y Validación}{21}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Pruebas de Laboratorio}{21}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Pruebas de Campo}{21}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Retroalimentación y Mejoras}{21}{section.6.3}%
+\contentsline {chapter}{\numberline {7}Resultados}{22}{chapter.7}%
+\contentsline {chapter}{\numberline {8}Conclusiones y Trabajo Futuro}{23}{chapter.8}%
+\contentsline {chapter}{\numberline {9}Resultados y Pruebas}{24}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Metodología de Pruebas}{24}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Análisis de Resultados}{24}{section.9.2}%
+\contentsline {chapter}{\numberline {10}Conclusiones y Trabajo Futuro}{25}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Conclusiones}{25}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Trabajo Futuro}{25}{section.10.2}%
+\contentsline {chapter}{\numberline {A}Esquemáticos}{26}{appendix.Alph1}%
+\contentsline {chapter}{\numberline {B}Código Fuente}{27}{appendix.Alph2}%
+\contentsline {chapter}{\numberline {C}Datos de Pruebas}{28}{appendix.Alph3}%
+\contentsline {chapter}{\numberline {D}Hojas de Especificaciones}{29}{appendix.Alph4}%

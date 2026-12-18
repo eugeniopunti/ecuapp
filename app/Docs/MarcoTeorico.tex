@@ -1,0 +1,237 @@
+\section{Marco Teórico}
+\section{Fundamentos de Control de Motor}
+
+El control electrónico de motores de combustión interna constituye un área fundamental de la ingeniería automotriz moderna, donde convergen principios de termodinámica, química, electrónica y teoría de control. La optimización del funcionamiento del motor requiere una comprensión profunda de estos principios y su interacción en tiempo real.
+
+\subsection{Ciclo de Cuatro Tiempos}
+El motor de combustión interna de cuatro tiempos opera bajo el principio del ciclo Otto, un proceso termodinámico que comprende cuatro fases distintas y claramente definidas:
+
+\subsubsection{Fase de Admisión}
+Durante esta fase inicial, el pistón se desplaza desde el Punto Muerto Superior (PMS) hacia el Punto Muerto Inferior (PMI), generando una depresión en la cámara de combustión. La válvula de admisión se abre, permitiendo el ingreso de la mezcla aire-combustible. La eficiencia volumétrica ($\eta_v$) en esta fase se define como:
+
+\begin{equation}
+    \eta_v = \frac{m_{\text{real}}}{m_{\text{teórica}}} \times 100\%
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $m_{\text{real}}$ es la masa de aire que ingresa realmente al cilindro
+    \item $m_{\text{teórica}}$ es la masa de aire que podría ingresar en condiciones ideales
+\end{itemize}
+
+\subsubsection{Fase de Compresión}
+En esta fase, el pistón asciende desde el PMI hacia el PMS, comprimiendo la mezcla aire-combustible. Ambas válvulas permanecen cerradas. La relación de compresión ($r_c$) es un parámetro crítico definido por:
+
+\begin{equation}
+    r_c = \frac{V_{PMI}}{V_{PMS}} = \frac{V_d + V_c}{V_c}
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $V_{PMI}$ es el volumen total cuando el pistón está en el PMI
+    \item $V_{PMS}$ es el volumen de la cámara de combustión
+    \item $V_d$ es el volumen desplazado por el pistón
+    \item $V_c$ es el volumen de la cámara de combustión
+\end{itemize}
+
+La presión y temperatura al final de la compresión se pueden calcular usando las relaciones politrópicas:
+
+\begin{equation}
+    \frac{T_2}{T_1} = \left(\frac{V_1}{V_2}\right)^{n-1}
+\end{equation}
+
+\begin{equation}
+    \frac{P_2}{P_1} = \left(\frac{V_1}{V_2}\right)^n
+\end{equation}
+
+Donde $n$ es el coeficiente politrópico, típicamente entre 1.3 y 1.35 para motores de gasolina.
+
+\subsubsection{Fase de Explosión}
+Durante esta fase, la bujía genera la chispa provocando la combustión de la mezcla comprimida. La energía química del combustible se convierte en energía térmica y mecánica. La presión máxima ($P_{max}$) alcanzada depende de múltiples factores:
+
+\begin{equation}
+    P_{\max} = f(r_c, \lambda, \theta_{\text{ignición}}, P_{\text{admisión}}, T_{\text{motor}})
+\end{equation}
+
+El trabajo indicado ($W_i$) producido durante el ciclo se calcula mediante:
+
+\begin{equation}
+    W_i = \oint P dV
+\end{equation}
+
+\subsubsection{Fase de Escape}
+En la fase final, el pistón asciende expulsando los gases de combustión a través de la válvula de escape. La presión de escape ($P_e$) debe ser monitoreada para optimizar el proceso de barrido:
+
+\begin{equation}
+    \eta_{\text{barrido}} = \frac{m_{\text{gases frescos}}}{m_{\text{total}}} \times 100\%
+\end{equation}
+
+\subsection{Parámetros Críticos de Control}
+
+\subsubsection{Presión de Admisión}
+La presión en el colector de admisión (MAP - Manifold Absolute Pressure) es un parámetro fundamental que determina la carga del motor. La masa de aire admitida ($m_a$) se puede calcular mediante:
+
+\begin{equation}
+    m_a = \frac{P_{\mathrm{MAP}} \times V_d}{R \times T_{\text{aire}}} \times \eta_v
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $P_{MAP}$ es la presión absoluta en el colector de admisión
+    \item $V_d$ es el volumen desplazado
+    \item $R$ es la constante específica del aire
+    \item $T_{aire}$ es la temperatura del aire de admisión
+    \item $\eta_v$ es la eficiencia volumétrica
+\end{itemize}
+
+La presión de admisión varía típicamente entre:
+\begin{itemize}
+    \item 20-30 kPa en ralentí
+    \item 80-100 kPa a plena carga en motores atmosféricos
+    \item Hasta 200+ kPa en motores turboalimentados
+\end{itemize}
+
+\subsubsection{Avance de Encendido}
+El avance de encendido ($\theta_{\text{ignición}}$) representa el ángulo del cigüeñal antes del PMS en que se produce la chispa. Este parámetro es crucial por varios motivos:
+
+\begin{enumerate}
+    \item \textbf{Tiempo de Desarrollo de la Llama}: La combustión no es instantánea y requiere aproximadamente 2 ms para desarrollarse completamente.
+    
+    \item \textbf{Presión Máxima}: El punto de máxima presión debe ocurrir aproximadamente a 15-20° después del PMS para maximizar el trabajo útil.
+    
+    \item \textbf{Eficiencia Térmica}: El avance óptimo maximiza la conversión de energía química en trabajo mecánico.
+\end{enumerate}
+
+El avance óptimo se determina mediante una función multivariable:
+
+\begin{equation}
+    \theta_{\text{opt}} = f(N, P_{\mathrm{MAP}}, T_{\text{motor}}, \lambda, T_{\text{aire}}, h)
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $N$ son las RPM del motor
+    \item $P_{MAP}$ es la presión de admisión
+    \item $T_{motor}$ es la temperatura del motor
+    \item $\lambda$ es la relación aire/combustible normalizada
+    \item $T_{aire}$ es la temperatura del aire de admisión
+    \item $h$ es la humedad relativa
+\end{itemize}
+
+\subsubsection{Tiempo de Inyección}
+El tiempo de inyección ($t_{inj}$) determina la cantidad de combustible suministrado y se calcula mediante:
+
+\begin{equation}
+    t_{inj} = \frac{m_f}{\dot{m}_{iny}} + t_{offset}
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $m_f$ es la masa de combustible requerida
+    \item $\dot{m}_{iny}$ es el flujo másico del inyector
+    \item $t_{offset}$ es el tiempo de apertura y cierre del inyector
+\end{itemize}
+
+La masa de combustible requerida se determina a partir de la masa de aire y la relación aire/combustible objetivo:
+
+\begin{equation}
+    m_f = \frac{m_a}{AFR_{objetivo}}
+\end{equation}
+
+El tiempo base de inyección se corrige mediante diversos factores:
+
+\begin{equation}
+    t_{inj\_final} = t_{inj} \times K_T \times K_V \times K_{enr} \times K_{trans}
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $K_T$ es el factor de corrección por temperatura
+    \item $K_V$ es el factor de corrección por voltaje de batería
+    \item $K_{enr}$ es el factor de enriquecimiento en aceleración
+    \item $K_{trans}$ es el factor de corrección en transitorios
+\end{itemize}
+
+\section{Mapas de Control}
+
+Los mapas de control constituyen el núcleo de la estrategia de control del motor. Estos son estructuras de datos multidimensionales que relacionan los parámetros de entrada con las variables de control.
+
+\subsection{Mapa Principal de Inyección}
+El mapa base de inyección ($M_{inj}$) es una matriz tridimensional que relaciona:
+\begin{equation}
+    t_{inj\_base} = M_{inj}(N, P_{MAP})
+\end{equation}
+
+Este mapa se calibra para condiciones estándar y luego se aplican los factores de corrección mencionados anteriormente.
+
+\subsection{Mapa de Avance de Encendido}
+El mapa de avance ($M_{av}$) determina el avance base:
+\begin{equation}
+    \theta_{base} = M_{av}(N, P_{MAP})
+\end{equation}
+
+Las correcciones al avance se aplican según:
+\begin{equation}
+    \theta_{final} = \theta_{base} + \Delta\theta_T + \Delta\theta_{\lambda} + \Delta\theta_{knock}
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $\Delta\theta_T$ es la corrección por temperatura
+    \item $\Delta\theta_{\lambda}$ es la corrección por mezcla
+    \item $\Delta\theta_{knock}$ es la corrección por detonación
+\end{itemize}
+
+\subsection{Estructura de los Mapas}
+Los mapas se implementan como matrices discretas con interpolación bilineal:
+
+\begin{equation}
+    f(x,y) = f(x_1,y_1) + \alpha[f(x_2,y_1) - f(x_1,y_1)] + \beta[f(x_1,y_2) - f(x_1,y_1)]
+\end{equation}
+
+Donde:
+\begin{itemize}
+    \item $\alpha = \frac{x-x_1}{x_2-x_1}$
+    \item $\beta = \frac{y-y_1}{y-y_1}$
+\end{itemize}
+
+\subsection{Calibración de Mapas}
+El proceso de calibración implica:
+
+\begin{enumerate}
+    \item Identificación de puntos de operación estables
+    \item Barrido de variables de control
+    \item Optimización para múltiples objetivos:
+        \begin{itemize}
+            \item Potencia máxima
+            \item Consumo mínimo
+            \item Emisiones dentro de límites
+            \item Estabilidad de funcionamiento
+        \end{itemize}
+    \item Validación en condiciones dinámicas
+\end{enumerate}
+
+La optimización se realiza minimizando una función de costo:
+ % esto es sanata teorico opcional , se podria sacar 
+\begin{equation}
+    J = w_1J_{consumo} + w_2J_{potencia} + w_3J_{emisiones}
+\end{equation}
+
+Donde $w_i$ son los pesos asignados a cada objetivo.
+
+\subsection{Interfaces de Comunicación}
+Los protocolos de comunicación más utilizados incluyen:
+\begin{itemize}
+    \item \textbf{CAN Bus}: Para comunicación en tiempo real
+    \item \textbf{Serial (UART)}: Para diagnóstico y configuración
+    \item \textbf{SPI}: Para sensores de alta velocidad
+    \item \textbf{I2C}: Para sensores auxiliares
+\end{itemize}
+
+\subsection{Procesamiento en Tiempo Real}
+El sistema debe garantizar respuestas en tiempos críticos:
+\begin{equation}
+    t_{respuesta} < \frac{1}{2 \times \text{RPM}_{\text{max}} \times \text{cilindros}}
+\end{equation}
+
+Esta ecuación determina el tiempo máximo permitido para el procesamiento de señales y generación de respuestas.

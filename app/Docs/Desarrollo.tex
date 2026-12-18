@@ -1,0 +1,111 @@
+\newpage
+\section{Descripción del Trabajo }
+El trabajo consiste en la realización integra de una unidad de control de motor (ECU\cite{ecu} por sus siglas en inglés) programable para el manejo de motores de combustión interna\cite{ice} de ciclo Otto, abarcando el control de inyección, encendido y actuadores adicionales. El proyecto incluirá el diseño y fabricación de la unidad de control, y el desarrollo del software necesario para la configuración, programación y monitorización en tiempo real de los parámetros de inyección.
+
+\section {Antecedentes}
+En los primeros días del automovilismo, los motores dependían de sistemas mecánicos para la alimentación de combustible y el encendido. La dosificación de combustible se realizaba por medio del carburador, y el encendido o chispa se lograba mediante el uso del magneto y posteriormente interruptores mecánicos y bobinas. Estos sistemas, aunque efectivos en su tiempo, tenían limitaciones en cuanto a precisión y eficiencia, especialmente bajo diferentes condiciones de operación del motor.
+
+La llegada de la inyección electrónica revolucionó este panorama. A finales de la década del 70, los fabricantes automotrices comenzaron a adoptar sistemas de inyección electrónica que reemplazaban los carburadores. Estos nuevos sistemas utilizaban sensores para medir parámetros con el objetivo de estimar la cantidad de aire aspirado. Estos datos eran procesados por una unidad de control electrónica, que ajustaba la cantidad de combustible inyectado en cada cilindro en tiempo real, optimizando así la mezcla aire-combustible. Del lado del encendido, los interruptores mecánicos fueron reemplazados por controles electrónicos, que permiten lograr mayor precisión temporal en el salto de chispa, y adecuar el tiempo a los distintos régimenes de operación del motor.
+
+Estas ECU se diseñaban, configuraban y programaban para el uso especifico de cada modelo de motor. Con el tiempo, comenzaron a desarrollarse sistemas de inyección electrónica programable. Estos avanzados sistemas no solo permiten ajustar la cantidad de combustible inyectado y los tiempos de encendido sino que además permiten configurar protecciones, controlar actuadores auxiliares, y cambiar condiciones de operación adecuándose a las características y necesidades de cada motor. La capacidad de programar estos sistemas permitió a entusiastas del automovilismo afinar el rendimiento del motor de manera adaptativa y precisa. Su uso esta principalmente orientado a la modernización de antiguos sistemas de alimentación a carburador y encendido mecánico, y a la potenciación de motores para uso en competición. Esta tecnología no solo mejora la eficiencia y el rendimiento del vehículo, sino que también facilita el cumplimiento de normativas ambientales cada vez más estrictas en cuanto a emisiones contaminantes.
+
+
+\section {Áreas profesionales de relevancia}
+En este proyecto, las áreas profesionales de relevancia encuadradas dentro del alcance del título de Ingeniero Electrónico de la UBA son las de Automatización y Control y Sistemas Embebidos.
+
+\section{Objetivos Generales y Particulares}
+El objetivo de este trabajo es diseñar, construir y poner a prueba una ECU integra para un motor de combustión interna naftero. La ECU desarrollada permitirá configurar los distintos parámetros que influirán el modo de operación del vehículo, permitiendo ajustar la respuesta del motor para priorizar el rendimiento o la eficiencia de combustible de manera dinámica y en tiempo real, sin necesidad de detener el vehículo.
+
+Los objetivos particulares del proyecto incluyen:
+\begin{itemize}
+    \item Diseño de etapas de entrada para el acondicionamiento de los sensores.
+    \item Diseño de Drivers para los actuadores.
+    \item Diseño y fabricación de un PCB con todo el hardware necesario para el funcionamiento de la ECU.
+    \item Desarrollo del software embebido para el control del motor.
+    \item Desarrollo aplicaciones para configuración, programación, monitorización en tiempo real y datalog.
+    \item Selección y caracterización de los sensores y actuadores para el ensayo.
+    \item Instalación y testeo integral del funcionamiento sobre un vehículo.
+\end{itemize}
+
+
+\section{Definición de la necesidad y evaluación preliminar de las soluciones
+existentes}
+Por un lado, la necesidad de desarrollar una ECU programable para controlar motores de combustión interna surge de la demanda de actualizar los sistemas de alimentación obsoletos, como los carburadores y encendidos mecánicos, a tecnologías más avanzadas y eficientes. Los antiguos sistemas de alimentación y encendido presentan limitaciones en términos de precisión y adaptabilidad, que se traducen tanto en un detrimento del rendimiento y la eficiencia de los motores, así como en un aumento de las emisiones.
+
+Por otro lado, en el contexto de la potenciación de motores con inyección electrónica original, es fundamental contar con un sistema de inyección electrónica programable que permita ajustar de forma dinámica y precisa la mezcla de aire y combustible y los tiempos de ignición para todo el régimen de operación del motor potenciado, acompañando las modificaciones mecánicas. Si bien las ECU originales pueden ser modificadas para controlar motores levemente potenciados, estas se tornan un limitante a medida que las modificaciones y exigencias de los motores aumentan. La programación de ECU originales suele implicar el desarme de las mismas, el conexionado con programadores externos y un extenso trabajo de ingeniería inversa para la identificación de mapas, lo cual se vuelve sumamente tedioso a la hora de ensayar sobre un motor. Las ECU programables facilitan enormemente esta tarea, mediante la provisión de una interfaz de usuario para programar en tiempo real los parámetros necesarios para la alimentación del motor, al mismo tiempo que permiten monitorizar el estado de todos los sensores y variables de acción involucradas.
+
+Dentro de las soluciones existentes para inyección electrónica programable, encontramos las ECU's Fueltech\cite{fueltech}, Megasquirt\cite{megasquirt} y Speeduino\cite{speeduino}. Fueltech por su parte desarrolló uno de los sistemas de inyección mas completos al momento, motivo por el cual su costo es muy elevado y suele resultar inaccesible para los aficionados. Megasquirt comenzó en sus inicios como un proyecto abierto, que poco a poco se fue cerrando hasta ser adquirida por B\&G, y al día de hoy, pese a no ser una alternativa económica, tiene prestaciones similares a Fueltech por precios mas accesibles. Finalmente Speeduino es un proyecto totalmente abierto, de prestaciones muy limitadas, y enfocada a la simplicidad y bajo costo. Las tres soluciones brindan software para programación y visualización de sensores en tiempo real, Fueltech utiliza sofware propietario y Megasquirt y Speeduino comparten el software TunerStudio, de apariencia algo obsoleta. Un punto en común de estas soluciones existentes es la necesidad de hardware adicional para controles de potencia, como ser el de encendido y el actuador de ralentí. En cuanto a la interfaz de usuario, las ECU Fueltech incluyen una pantalla para el monitoreo de variables y configuración básica, mientras que Megasquirt y Speeduino requieren del uso de una PC con el software.
+
+En este trabajo se busca cubrir la necesidad de una ECU simple, libre, de instalación sencilla, que contenga lo necesario para la adecuación de los sensores y el control de los actuadores para el manejo de la inyección sin necesidad de hardware adicional, incluyendo salidas de potencia para ignición, inyectores y válvula de ralentí. En cuanto a la interfaz de usuario, se desarrollara un software de PC que permita programar, configurar y monitorizar la ECU, y una aplicación de android enfocada a la monitorización en tiempo real, para utilizar a modo de dashboard. Esto presenta una ventaja sustancial para el usuario, que puede usar cualquier dispositivo android compatible (por ejemplo auto-stereos con android) para monitorizar los parámetros de inyección, sin necesidad de invertir en hardware dedicado adicional.
+
+
+\section{Alcance del proyecto y mecanismos de verificación los resultados obtenidos}
+
+Se busca obtener un prototipo de funcionamiento completo, que permita el control de un motor de cuatro cilindros ciclo Otto y el ensayo se realizará en un vehículo modelo Volkswagen Gol, con instalación completa. La ECU se encargará del procesamiento de los distintos sensores y del control de actuadores para el funcionamiento del motor, además de almacenar los mapas de inyección y comunicarse con el software de programación. Se realizará un proceso de selección de sensores y actuadores que se adecuen a la necesidad, y tras una caracterización se realizará el diseño y implementación de los circuitos que conformen las etapas de entrada y salida. Estos son:
+
+\begin{itemize}
+
+\item Sensores:
+\begin{itemize}
+\item Sensor combinado de presión en el multiple de admision y temperatura en la admisión.
+\item Sensor hall de rotación y posición del cigueñal
+\item Sensor de temperatura del motor
+\item Potenciómetro en la mariposa 
+\item Sensor Lambda  (concentración de oxígeno) en el escape 
+\end{itemize}
+
+\item Actuadores:
+\begin{itemize}
+\item Transformador de encendido
+\item Inyectores de combustible (4)
+\item Motor PAP
+\item Bomba de combustible
+\item Válvula de control de presión de turbo
+\end{itemize}
+
+\end{itemize}
+
+La ECU además de controlar la inyección de combustible, encendido y ralentí del motor, dispondrá de una interfaz USB para la monitorización, y programación de mapas y parámetros característicos de inyección. Incluirá la opción de funcionamiento a lazo cerrado para la corrección en tiempo real del combustible inyectado, y tendrá la posibilidad de configurar protecciones por sobre-temperatura, sobre-presión, o mezcla fina que pueden ocasionar la destrucción del motor. Para ello dispondrá de una entrada analógica para usar un sensor de oxígeno del tipo Wideband. El controlador del sensor de oxígeno no forma parte del desarrollo de la ECU.
+
+Además es imprescindible el desarrollo de una aplicación de PC mediante la cual se pueda monitorizar las variables de inyección y funcionamiento en tiempo real, así como editar, almacenar y programar los parámetros característicos de inyección. Se implementará también una función de Auto-mapeo para la corrección automática de las tablas que regulan el comportamiento del motor en diferentes régimenes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width = 1 \textwidth]{Images/diagramaproyecto.jpg}
+    \caption{Diagrama en Bloque }
+    \label{DiagBLoq}
+\end{figure}
+
+
+\section{Definición de los entregables}
+A continuación se listan los entregables de este trabajo.
+\begin{itemize}
+\item Hardware (diseño): Circuitos esquemáticos y PCB's de la ECU, y arnés de conexionado al vehículo. Fecha estimada de finalización: 1ro de Marzo 2024.
+\item Hardware (implementación): Ensamble y prueba del hardware. Fecha estimada de finalización: 1ro de Abril 2024.
+\item Software (firmware): Firmware de la ECU en C desarrollado en el entorno de MCUxpresso. Fecha estimada de finalización: 1ro de Junio 2024.
+\item Software (aplicación): Aplicación de PC para programación y monitorización desarrollada en C++ sobre el entorno QT\cite{qt}. Fecha estimada de finalización: 1ro de Agosto 2024.
+\item Software (aplicación): Aplicación de Android para utilizar un dispositivo a modo de dashboard. Fecha estimada de finalización: 1ro de Septiembre 2024.
+\item Hito: Instalación de sensores y actuadores al vehículo. Fecha estimada de finalización: 1ro de Octubre 2024.
+\item Hito: Generación y ensayo de los mapas de inyección en el vehículo. Fecha estimada de finalización: 1ro de Noviembre 2024.
+\item Documentación: Manual de uso y instalación. Fecha estimada de finalización: 1ro de Diciembre 2024.
+\item Documentación: Memoria del trabajo profesional. Fecha estimada de finalización: 1ro de Diciembre 2024.
+\item Hito: Presentación del trabajo profesional.
+\end{itemize}
+
+
+
+
+\begin{thebibliography}{}
+\bibitem{ecu}
+ECU. \url{https://en.wikipedia.org/wiki/Engine_control_unit}
+\bibitem{ice}
+John. B. Heywood (2018). Internal Combustion Engine Fundamentals [2 ed.].
+\bibitem{fueltech} 
+Fueltech. \url{https://fueltechargentina.com.ar/}
+\bibitem{megasquirt}
+Megasquirt. \url{https://megasquirt.info/}
+\bibitem{speeduino} 
+Speeduino. \url{http://www.speeduino.cat/index.php/es/home-es-es}
+\bibitem{qt} 
+QT. \url{https://www.qt.io/}
+\end{thebibliography}

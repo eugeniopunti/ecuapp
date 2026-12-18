@@ -1,6 +1,6 @@
 {
-    "name": "app",
-    "short_name": "app",
+    "name": "app_ecu",
+    "short_name": "app_ecu",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

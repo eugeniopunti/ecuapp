@@ -1,0 +1,228 @@
+\documentclass[12pt, a4paper]{report}
+
+% Paquetes necesarios
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{geometry}
+
+% Configuración de márgenes
+\geometry{
+    a4paper,
+    top=2.5cm,
+    bottom=2.5cm,
+    left=3cm,
+    right=2cm
+}
+
+% Configuración de listings para código
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red}
+}
+
+% Información del documento
+\title{{\LARGE Desarrollo e Implementación de una\\[0.3cm] 
+        Unidad de Control de Motor (ECU) Personalizada}\\[1cm]
+        {\large Tesis de Grado\\
+        Ingeniería Electrónica}}
+\author{[Tu Nombre]}
+\date{\today}
+
+\begin{document}
+
+% Páginas preliminares
+\maketitle
+\pagenumbering{roman}
+
+\chapter*{Resumen}
+
+El trabajo consiste en la realización integra de una unidad de control de motor (ECU por sus siglas en inglés) programable para el manejo de motores de combustión interna de ciclo Otto, abarcando el control de inyección, encendido y actuadores adicionales. El proyecto incluirá el diseño y fabricación de la unidad de control, y el desarrollo del software necesario para la configuración, programación y monitorización en tiempo real de los parámetros de inyección.
+
+
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Agradecimientos}
+% Añadir agradecimientos aquí
+
+\pagenumbering{arabic}
+
+\chapter{Introducción}
+\section{Antecedentes}
+En los primeros días del automovilismo, los motores dependían de sistemas mecánicos para la alimentación de combustible y el encendido. La dosificación de combustible se realizaba por medio del carburador, y el encendido o chispa se lograba mediante el uso del magneto y posteriormente interruptores mecánicos y bobinas. Estos sistemas, aunque efectivos en su tiempo, tenían limitaciones en cuanto a precisión y eficiencia, especialmente bajo diferentes condiciones de operación del motor.
+
+La llegada de la inyección electrónica revolucionó este panorama. A finales de la década del 70, los fabricantes automotrices comenzaron a adoptar sistemas de inyección electrónica que reemplazaban los carburadores. Estos nuevos sistemas utilizaban sensores para medir parámetros con el objetivo de estimar la cantidad de aire aspirado. Estos datos eran procesados por una unidad de control electrónica, que ajustaba la cantidad de combustible inyectado en cada cilindro en tiempo real, optimizando así la mezcla aire-combustible. Del lado del encendido, los interruptores mecánicos fueron reemplazados por controles electrónicos, que permiten lograr mayor precisión temporal en el salto de chispa, y adecuar el tiempo a los distintos régimenes de operación del motor.
+
+Estas ECU se diseñaban, configuraban y programaban para el uso especifico de cada modelo de motor. Con el tiempo, comenzaron a desarrollarse sistemas de inyección electrónica programable. Estos avanzados sistemas no solo permiten ajustar la cantidad de combustible inyectado y los tiempos de encendido sino que además permiten configurar protecciones, controlar actuadores auxiliares, y cambiar condiciones de operación adecuándose a las características y necesidades de cada motor. La capacidad de programar estos sistemas permitió a entusiastas del automovilismo afinar el rendimiento del motor de manera adaptativa y precisa. Su uso esta principalmente orientado a la modernización de antiguos sistemas de alimentación a carburador y encendido mecánico, y a la potenciación de motores para uso en competición. Esta tecnología no solo mejora la eficiencia y el rendimiento del vehículo, sino que también facilita el cumplimiento de normativas ambientales cada vez más estrictas en cuanto a emisiones contaminantes.
+
+
+\section{Objetivos}
+\begin{itemize}
+    \item Desarrollar una ECU completamente funcional capaz de controlar un motor de combustión interna
+    \item Implementar sistemas de adquisición de datos en tiempo real para parámetros críticos del motor
+    \item Diseñar una interfaz de usuario que permita el monitoreo y ajuste de parámetros
+    \item Validar el funcionamiento del sistema en condiciones reales de operación
+\end{itemize}
+
+\chapter{Marco Teórico}
+\input{MarcoTeorico}
+\chapter{Diseño del Sistema}
+\section{Arquitectura General}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{arquitectura_sistema}
+    \caption{Diagrama de bloques de la arquitectura del sistema}
+    \label{fig:arquitectura}
+\end{figure}
+\input{Sistema De Control Central}
+\section{Subsistema de Sensores}
+\subsection{Sensor de Temperatura de Admisión}
+% Descripción del sensor de temperatura de admisión
+
+\subsection{Sensor de Temperatura del Motor}
+% Descripción del sensor de temperatura del motor
+
+\subsection{Sensor de Presión de Admisión (MAP)}
+% Descripción del sensor MAP
+
+\subsection{Sonda Lambda}
+% Descripción de la sonda lambda
+
+\subsection{Encoder de RPM}
+% Descripción del encoder
+
+\subsection{Sensor de Posición del Acelerador (TPS)}
+% Descripción del TPS
+
+\section{Subsistema de Control}
+\subsection{Driver de Encendido}
+% Descripción del driver de encendido
+
+\subsection{Driver de Inyectores}
+% Descripción del driver de inyectores
+
+\subsection{Mapas de control}
+
+\section{Software de Control}
+\subsection{Firmware de la ECU}
+El firmware se ejecuta sobre la plataforma EDU-CIAA y concentra la adquisici\'on
+de sensores, el c\'alculo de las estrategias de inyecci\'on y encendido, el
+accionamiento de las etapas de potencia y la comunicaci\'on con las
+aplicaciones externas.
+
+\subsection{Aplicaci\'on de Monitoreo y Control}
+\input{AplicacionMovil}
+
+% \chapter{Implementación}
+% \section{Hardware}
+% % Detalles de la implementación física
+
+% \section{Software}
+% Detalles de la implementación del software
+\chapter{Desarrollo Iterativo del Sistema}
+\section{Fase Inicial}
+- Primer prototipo y sus características
+- Problemas encontrados
+- Lecciones aprendidas
+
+\section{Evolución del Diseño}
+- Cambios significativos (como el cambio de encoder a sensor Hall)
+- Razones técnicas para cada cambio
+- Mejoras observadas
+
+\section{Optimización y Refinamiento}
+- Ajustes basados en pruebas
+- Mejoras en el código
+- Evolución de la interfaz de usuario
+
+\chapter{Implementación Final}
+[Detalles técnicos de la implementación actual]
+
+\chapter{Pruebas y Validación}
+\section{Pruebas de Laboratorio}
+- Pruebas de componentes
+- Calibración de sensores
+- Validación de señales
+
+\section{Pruebas de Campo}
+- Primeras salidas a andar
+- Problemas encontrados
+- Soluciones implementadas
+
+\section{Retroalimentación y Mejoras}
+- Feedback de las pruebas
+- Cambios implementados
+- Resultados de las modificaciones
+
+\chapter{Resultados}
+- Rendimiento final del sistema
+- Comparación con objetivos iniciales
+- Análisis de costos
+
+\chapter{Conclusiones y Trabajo Futuro}
+- Lecciones aprendidas
+- Recomendaciones para futuras iteraciones
+- Posibles mejoras identificadas
+\chapter{Resultados y Pruebas}
+\section{Metodología de Pruebas}
+% Descripción de la metodología
+
+% \section{Resultados Obtenidos}
+% \begin{table}[H]
+%     \centering
+%     \begin{tabular}{lcc}
+%         \toprule
+%         Parámetro & Valor Esperado & Valor Obtenido \\
+%         \midrule
+%         RPM & 1000 & 998 \\
+%         Temperatura & \SI{90}{\celsius} & \SI{89.5}{\celsius} \\
+%         \bottomrule
+%     \end{tabular}
+%     \caption{Resultados de las pruebas de precisión}
+%     \label{tab:resultados}
+% \end{table}
+
+\section{Análisis de Resultados}
+% Análisis de los resultados
+
+\chapter{Conclusiones y Trabajo Futuro}
+\section{Conclusiones}
+% Conclusiones del proyecto
+
+\section{Trabajo Futuro}
+% Propuestas para trabajo futuro
+
+\bibliography{referencias}
+\bibliographystyle{ieeetr}
+
+\appendix
+\chapter{Esquemáticos}
+% Esquemáticos del sistema
+
+\chapter{Código Fuente}
+% Código fuente relevante
+
+\chapter{Datos de Pruebas}
+% Datos detallados de las pruebas
+
+\chapter{Hojas de Especificaciones}
+% Hojas de especificaciones relevantes
+
+\end{document}

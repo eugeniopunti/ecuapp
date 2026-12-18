@@ -1,0 +1,367 @@
+\subsubsection{Prop\'osito y alcance}
+
+La aplicaci\'on m\'ovil desarrollada para el sistema se denomina
+\textit{ECUlera}. Su objetivo es proporcionar una interfaz de operaci\'on,
+configuraci\'on y diagn\'ostico para la ECU desde dispositivos Android, sin
+requerir una computadora durante el uso habitual del veh\'iculo. El nombre
+recupera la denominaci\'on utilizada por el equipo para el Volkswagen Gol
+empleado en el primer prototipo.
+
+La versi\'on documentada corresponde al MVP funcional desarrollado en Flutter,
+versi\'on 0.1.0. La aplicaci\'on permite:
+
+\begin{itemize}
+    \item visualizar la telemetr\'ia del motor en tiempo real;
+    \item consultar el estado individual de los sensores;
+    \item editar par\'ametros de calibraci\'on y control;
+    \item editar y visualizar mapas de inyecci\'on, encendido, AFR objetivo y
+    control PWM de turbo;
+    \item almacenar configuraciones completas en perfiles locales;
+    \item leer la configuraci\'on presente en la ECU y enviar un perfil
+    completo con verificaci\'on posterior;
+    \item conectarse mediante USB, Bluetooth cl\'asico SPP o un dispositivo
+    simulado;
+    \item registrar las tramas recibidas en sesiones de datalog y exportarlas
+    en formato CSV.
+\end{itemize}
+
+La aplicaci\'on fue concebida como una interfaz desacoplada del medio f\'isico
+de comunicaci\'on. De esta forma, el mismo protocolo puede utilizarse sobre
+USB serial, Bluetooth SPP o un transporte simulado, sin modificar las capas de
+presentaci\'on ni la l\'ogica de configuraci\'on.
+
+\subsubsection{Tecnolog\'ias y arquitectura}
+
+ECUlera fue implementada con Flutter y Dart. Para la gesti\'on reactiva del
+estado se utiliza Riverpod, mientras que la navegaci\'on declarativa se
+resuelve mediante \texttt{go\_router}. La persistencia liviana de preferencias
+y perfiles se realiza con \texttt{shared\_preferences}; el datalog utiliza una
+base SQLite; los gr\'aficos temporales se construyen con
+\texttt{fl\_chart}; y la representaci\'on tridimensional de los mapas utiliza
+\texttt{ditredi}.
+
+El c\'odigo se organiza por funcionalidades y separa las responsabilidades en
+tres capas:
+
+\begin{description}
+    \item[Presentaci\'on:] pantallas, controles visuales, formularios,
+    navegaci\'on y adaptaci\'on a los distintos tama\~nos de pantalla.
+    \item[Dominio:] modelos, estados y proveedores que representan telemetr\'ia,
+    mapas, perfiles, conexi\'on y sesiones de registro.
+    \item[Datos:] repositorios, persistencia, codificaci\'on del protocolo y
+    adaptadores para los transportes f\'isicos.
+\end{description}
+
+Los elementos compartidos por varias funcionalidades se concentran en los
+directorios \texttt{core} y \texttt{shared}. En particular, las interfaces
+\texttt{EcuTransport}, \texttt{EcuDeviceRepository} y
+\texttt{TelemetryRepository} evitan que la interfaz de usuario dependa de una
+implementaci\'on serial concreta. Esta estructura permite reemplazar el
+simulador por el hardware sin cambiar los widgets que consumen la telemetr\'ia.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{0.20\textwidth}p{0.70\textwidth}}
+        \toprule
+        M\'odulo & Responsabilidad principal \\
+        \midrule
+        Dashboard & Indicadores de competici\'on y alarmas visuales. \\
+        Sensores & Listado detallado de valor, unidad, estado y \'ultima
+        actualizaci\'on. \\
+        Control & Edici\'on validada de calibraciones y par\'ametros. \\
+        Perfiles & Persistencia, duplicaci\'on, renombrado, selecci\'on y
+        sincronizaci\'on de configuraciones completas. \\
+        Mapas & Edici\'on matricial y visualizaci\'on tridimensional. \\
+        Logs & Gr\'aficos, consulta de sesiones y exportaci\'on CSV. \\
+        Conexi\'on & Descubrimiento y conexi\'on USB, Bluetooth o simulada. \\
+        \bottomrule
+    \end{tabular}
+    \caption{M\'odulos funcionales de ECUlera.}
+    \label{tab:eculera_modulos}
+\end{table}
+
+\subsubsection{Comunicaci\'on con la ECU}
+
+La comunicaci\'on se abstrae mediante la interfaz \texttt{EcuTransport}, que
+define las operaciones de descubrimiento, conexi\'on, recepci\'on de bytes,
+escritura y desconexi\'on. Se implementaron tres adaptadores:
+
+\begin{itemize}
+    \item \texttt{UsbSerialTransport}, para dispositivos Android con soporte
+    USB Host y conexi\'on USB OTG;
+    \item \texttt{BluetoothSppTransport}, para Bluetooth cl\'asico mediante
+    RFCOMM/SPP, compatible con dispositivos como HC-05, HC-06 o ESP32;
+    \item un transporte simulado, utilizado durante el desarrollo, las pruebas
+    y la demostraci\'on sin hardware.
+\end{itemize}
+
+La configuraci\'on inicial del puerto USB es \SI{115200}{bit/s}, 8 bits de
+datos, sin paridad y un bit de parada (8N1). Bluetooth transporta el mismo
+flujo de bytes del protocolo UART, por lo que las capas superiores son
+independientes del enlace seleccionado. En Android se declararon los permisos
+de USB Host, b\'usqueda Bluetooth y conexi\'on Bluetooth requeridos por las
+distintas versiones del sistema operativo.
+
+El protocolo utiliza tramas con la estructura:
+
+\begin{equation}
+    \underbrace{\mathtt{0xAA}}_{\text{inicio}} \;|\;
+    \underbrace{\mathtt{CMD}}_{\text{comando}} \;|\;
+    \underbrace{\mathtt{LENGTH}}_{\text{longitud}} \;|\;
+    \underbrace{\mathtt{PAYLOAD}}_{\text{datos}} \;|\;
+    \underbrace{\mathtt{CHECKSUM}}_{\text{control}}
+\end{equation}
+
+El \textit{checksum} corresponde a la suma de comando, longitud y bytes del
+\textit{payload}, reducida a ocho bits. Los enteros de 32 bits se transmiten
+en orden \textit{little-endian}. El decodificador se implement\'o como una
+m\'aquina de estados, por lo que puede reconstruir tramas fragmentadas y
+procesar varias tramas concatenadas dentro de un mismo bloque recibido. Las
+tramas cuyo \textit{checksum} no coincide se descartan antes de actualizar el
+estado de la aplicaci\'on.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{lll}
+        \toprule
+        Rango o comando & Contenido & Uso \\
+        \midrule
+        \texttt{0x01--0x0A} & Variables de operaci\'on & Telemetr\'ia \\
+        \texttt{0x15--0x1C} & Escalas y offsets & Calibraci\'on de sensores \\
+        \texttt{0x2E--0x38} & Par\'ametros y diagn\'ostico & Configuraci\'on \\
+        \texttt{0x60} & Mapa VE / inyecci\'on & Tabla 16 por 16 \\
+        \texttt{0x61} & Mapa de encendido & Tabla 16 por 16 \\
+        \texttt{0x62} & Mapa AFR objetivo & Tabla 16 por 16 \\
+        \texttt{0x63} & Mapa PWM de turbo & Tabla 16 por 16 \\
+        \texttt{0xFF} & Grabaci\'on & Escritura en EEPROM \\
+        \bottomrule
+    \end{tabular}
+    \caption{Agrupaci\'on de comandos implementados en la aplicaci\'on.}
+    \label{tab:eculera_comandos}
+\end{table}
+
+Al establecer la conexi\'on, la aplicaci\'on solicita una lectura inicial de
+telemetr\'ia, calibraciones, par\'ametros y las cuatro tablas. Una lectura de
+configuraci\'on se considera completa cuando fueron recibidas las ocho
+calibraciones, los once par\'ametros y las 256 celdas de cada tabla. Si este
+proceso no finaliza dentro de diez segundos se informa un error de
+sincronizaci\'on. Luego de la lectura inicial, la ECU puede continuar enviando
+telemetr\'ia espont\'aneamente; el dashboard no necesita realizar consultas
+peri\'odicas.
+
+\subsubsection{Telemetr\'ia y dashboard}
+
+Las variables recibidas y utilizadas por la interfaz son RPM, presi\'on MAP,
+posici\'on TPS, temperatura de motor, temperatura de aire de admisi\'on,
+AFR medido, avance de encendido, tiempo de inyecci\'on, correcci\'on AFR de
+ralent\'i y derivada de RPM. Para la visualizaci\'on, AFR se convierte tambi\'en
+a lambda seg\'un:
+
+\begin{equation}
+    \lambda = \frac{AFR}{14.7}
+\end{equation}
+
+El dashboard adopta una superficie continua inspirada en instrumentos de
+competici\'on, evitando dividir cada variable en tarjetas independientes. Las
+RPM ocupan la posici\'on principal y se acompa\~nan con una luz de cambio de
+diez segmentos vinculada al l\'imite configurado. MAP, lambda y temperatura de
+motor se presentan como variables cr\'iticas; TPS, temperatura de admisi\'on,
+avance y tiempo de inyecci\'on se ubican como variables secundarias. La barra
+superior informa el transporte activo, el estado de conexi\'on, la
+sincronizaci\'on y la grabaci\'on del datalog.
+
+Los rangos visuales de cada indicador son configurables y persistentes. La
+pol\'itica de color se adapta a la naturaleza de la magnitud: algunas variables
+empeoran al aumentar, otras al disminuir y otras poseen una zona nominal
+intermedia. De esta forma, el color no representa solamente un porcentaje
+lineal del rango, sino la condici\'on esperada de operaci\'on.
+
+La recepci\'on y el registro no se limitan a la frecuencia de refresco de la
+pantalla. Cada trama v\'alida genera un evento individual, mientras que el
+dashboard toma el estado m\'as reciente cada \SI{250}{ms}. Esta separaci\'on
+reduce el trabajo de renderizado sin perder muestras en el datalog.
+
+La interfaz es adaptable. En tel\'efonos angostos la navegaci\'on se desplaza a
+un panel lateral; en anchos intermedios se utiliza una barra inferior y en
+tablets o computadoras se muestra una barra lateral permanente. El dashboard
+modifica su composici\'on entre orientaci\'on vertical y horizontal y no
+requiere desplazamiento para observar las ocho mediciones principales.
+
+\subsubsection{Par\'ametros de control}
+
+La pantalla de control permite editar localmente los par\'ametros definidos por
+el contrato vigente. Los formularios validan los valores antes de actualizar
+el perfil de trabajo.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{p{0.31\textwidth}p{0.19\textwidth}p{0.39\textwidth}}
+        \toprule
+        Grupo & Comandos & Par\'ametros \\
+        \midrule
+        Calibraci\'on de sensores &
+        \texttt{0x15--0x1C} &
+        Escala y offset de temperatura de motor, MAT, MAP y TPS. \\
+        L\'imites &
+        \texttt{0x2E--0x2F} &
+        L\'imite de RPM y l\'imite de MAP. \\
+        Ralent\'i &
+        \texttt{0x30--0x32} &
+        RPM objetivo y constantes $K_d$ y $K_p$. \\
+        Encendido e inyecci\'on &
+        \texttt{0x33--0x35} &
+        \textit{Dwell}, tiempo de apertura y flujo del inyector. \\
+        Correcciones &
+        \texttt{0x36--0x37} &
+        Multiplicador PWM de turbo y enriquecimiento de aceleraci\'on. \\
+        Diagn\'ostico &
+        \texttt{0x38} &
+        Contador de errores Hall, de solo lectura. \\
+        \bottomrule
+    \end{tabular}
+    \caption{Par\'ametros normalizados en ECUlera.}
+    \label{tab:eculera_parametros}
+\end{table}
+
+El AFR objetivo y el avance de encendido no se modelan como valores escalares,
+ya que dependen del punto de operaci\'on y se modifican en sus respectivos
+mapas. El voltaje de bater\'ia tampoco se presenta actualmente: el firmware
+todav\'ia no define un comando de telemetr\'ia para esta magnitud.
+
+\subsubsection{Edici\'on de mapas}
+
+La aplicaci\'on administra cuatro mapas de calibraci\'on: eficiencia
+volum\'etrica o inyecci\'on, avance de encendido, AFR objetivo y PWM de turbo.
+Todos utilizan matrices de 16 filas por 16 columnas, con MAP en el eje vertical
+y RPM en el eje horizontal. Los ejes est\'andar cubren de 0 a
+\SI{232}{kPa} y de 0 a \SI{7500}{rpm}.
+
+El editor permite seleccionar una celda o un rango rectangular. Sobre la
+selecci\'on pueden aplicarse tres operaciones: asignar un valor, sumar un
+incremento o multiplicar por un factor. Tambi\'en se dispone de una operaci\'on
+de suavizado. Las unidades y nombres de las variables se presentan en los
+ejes, separados de la matriz de datos.
+
+Cada mapa puede visualizarse como tabla o como una superficie tridimensional
+de estilo \textit{wireframe}. La vista 3D permite rotaci\'on, acercamiento y
+restauraci\'on de la perspectiva predeterminada. En pantallas peque\~nas, el
+modo foco utiliza pr\'acticamente toda el \'area disponible y traslada las
+acciones secundarias a un panel lateral desplegable.
+
+\subsubsection{Perfiles y sincronizaci\'on}
+
+Un perfil agrupa una configuraci\'on completa: calibraciones, par\'ametros y
+los cuatro mapas. Cada perfil posee nombre, descripci\'on opcional, fecha de
+actualizaci\'on y estado de sincronizaci\'on. Los perfiles pueden crearse,
+duplicarse, renombrarse, editarse y persistirse localmente.
+
+La lista contiene adem\'as un perfil especial denominado \textit{Activo}. Este
+perfil es de solo lectura y representa el \'ultimo conjunto de valores
+confirmado en la ECU. El bot\'on \textit{Leer ECU} actualiza este perfil
+solamente cuando se complet\'o la lectura de todos los par\'ametros y mapas; no
+sobrescribe los perfiles guardados por el usuario.
+
+Editar una tabla o un par\'ametro modifica exclusivamente el perfil local. La
+comunicaci\'on con la ECU se inicia solamente al seleccionar
+\textit{Enviar a ECU} y confirmar la advertencia. La operaci\'on se ejecuta en
+la siguiente secuencia:
+
+\begin{enumerate}
+    \item se env\'ian las calibraciones y los par\'ametros;
+    \item se transmiten completas las cuatro matrices;
+    \item se ejecuta el comando de grabaci\'on en EEPROM;
+    \item se relee la configuraci\'on almacenada;
+    \item se compara el resultado con el perfil enviado.
+\end{enumerate}
+
+El perfil se marca como \textit{Verificado en ECU} y el perfil
+\textit{Activo} se actualiza \'unicamente si la comparaci\'on coincide. Si el
+perfil vuelve a editarse, la marca desaparece y se indica que existen cambios
+pendientes de enviar. Este mecanismo permite distinguir en todo momento la
+configuraci\'on local de aquella que se encuentra efectivamente grabada en el
+controlador.
+
+\subsubsection{Datalogger}
+
+Al establecer una conexi\'on se abre autom\'aticamente una sesi\'on de datalog,
+y al desconectar o perder el enlace se cierra la sesi\'on. Cada trama v\'alida
+recibida se conserva con:
+
+\begin{itemize}
+    \item identificador de sesi\'on y transporte utilizado;
+    \item dispositivo y fecha de inicio y fin de la sesi\'on;
+    \item marca temporal y n\'umero de secuencia;
+    \item comando recibido;
+    \item valor crudo y valor convertido a unidades de ingenier\'ia;
+    \item fila y columna, cuando el evento corresponde a una celda de mapa.
+\end{itemize}
+
+Los puntos se acumulan temporalmente y se escriben en SQLite en lotes cada
+\SI{250}{ms}, evitando que la escritura bloquee la recepci\'on serial. La
+pantalla de logs permite seleccionar una variable, observar su evoluci\'on en
+vivo, pausar solamente la visualizaci\'on, consultar sesiones anteriores y
+exportar una sesi\'on completa en formato CSV. La pausa del gr\'afico no
+interrumpe el registro.
+
+\subsubsection{Flujo de uso}
+
+El flujo normal de operaci\'on previsto es el siguiente:
+
+\begin{enumerate}
+    \item seleccionar USB, Bluetooth o el dispositivo de demostraci\'on;
+    \item descubrir el dispositivo y establecer la conexi\'on;
+    \item esperar la lectura completa de la configuraci\'on y la creaci\'on del
+    perfil \textit{Activo};
+    \item monitorear la telemetr\'ia desde el dashboard o la pantalla de
+    sensores;
+    \item crear o seleccionar un perfil local y modificar sus par\'ametros o
+    mapas;
+    \item guardar los cambios localmente;
+    \item enviar el perfil completo cuando se desee modificar la ECU;
+    \item verificar la confirmaci\'on posterior y, si es necesario, analizar o
+    exportar la sesi\'on desde la pantalla de logs.
+\end{enumerate}
+
+\subsubsection{Pruebas de software y estado de validaci\'on}
+
+Se implementaron pruebas unitarias para el c\'odec del protocolo, incluyendo
+orden \textit{little-endian}, checksum, fragmentaci\'on y tramas concatenadas.
+El repositorio de ECU simulado permite probar lectura completa, telemetr\'ia,
+escritura de par\'ametros, mapas y verificaci\'on sin disponer del hardware.
+
+El dashboard cuenta con pruebas de widgets para resoluciones de
+$320\times568$, $360\times800$, $800\times360$, $1024\times768$ y
+$1440\times900$ p\'ixeles. Estas pruebas verifican que la composici\'on no
+presente desbordamientos, que los valores y alarmas se actualicen y que los
+rangos configurados se persistan. Tambi\'en se realizaron compilaciones del
+APK de depuraci\'on y ensayos manuales en emulador Android en orientaci\'on
+vertical y horizontal.
+
+La comunicaci\'on USB y Bluetooth, el codec y el flujo de sincronizaci\'on se
+encuentran implementados en software. La validaci\'on final de interoperabilidad,
+tiempos y recuperaci\'on ante desconexiones debe completarse con la ECU f\'isica
+y el firmware definitivo.
+
+\subsubsection{Limitaciones actuales y trabajo pendiente}
+
+El estado actual cubre el monitoreo, la configuraci\'on local, la edici\'on de
+mapas, el intercambio de perfiles completos y el registro de datos. Permanecen
+como extensiones futuras:
+
+\enlargethispage{3\baselineskip}
+\begin{itemize}
+    \item implementar el auto-mapeo asistido por el datalog;
+    \item incorporar la configuraci\'on de protecciones de motor cuando el
+    firmware defina sus comandos;
+    \item mostrar estados detallados de actuadores, como bomba de combustible,
+    ralent\'i, turbo, encendido e inyecci\'on;
+    \item agregar diagn\'osticos y ajustes espec\'ificos del control de lambda
+    a lazo cerrado;
+    \item registrar expl\'icitamente errores de checksum y tramas descartadas,
+    adem\'as de los eventos v\'alidos;
+    \item completar las pruebas sobre el veh\'iculo y verificar la comunicaci\'on
+    en condiciones reales de ruido el\'ectrico y p\'erdida del enlace.
+\end{itemize}

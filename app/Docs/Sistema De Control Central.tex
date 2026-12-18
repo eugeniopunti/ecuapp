@@ -1,0 +1,87 @@
+\section{Sistema de Control Central}
+
+\subsection{Plataforma de Desarrollo}
+La implementación del sistema de control se fundamenta en la plataforma EDU-CIAA (Computadora Industrial Abierta Argentina), seleccionada tras un exhaustivo análisis de requerimientos. Esta plataforma incorpora un microcontrolador LPC4337 (dual core ARM Cortex-M4F/M0) que opera a una frecuencia de 204MHz, proporcionando la capacidad de procesamiento necesaria para la ejecución de algoritmos complejos en tiempo real.
+
+\subsection{Arquitectura del Sistema}
+La arquitectura implementada se fundamenta en un diseño modular multinivel, donde cada subsistema opera de manera semi-autónoma pero altamente integrada. La Figura \ref{fig:diagrama_bloques} ilustra la interconexión de los diferentes módulos que componen el sistema.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Images/diagramaproyecto.jpg}
+    \caption{Arquitectura general del sistema de control}
+    \label{fig:diagrama_bloques}
+\end{figure}
+\subsection{Sistema de Control}
+\subsubsection{Control de Inyección}
+El tiempo base de inyección se calcula mediante:
+
+\begin{equation}
+    t_{inj} = \frac{MAF \cdot AFR_{objetivo}}{N_{inyectores} \cdot \dot{m}_{inyector}} + t_{offset}
+\end{equation}
+
+donde:
+\begin{itemize}
+    \item $MAF$: Flujo másico de aire
+    \item $AFR_{objetivo}$: Relación aire-combustible objetivo
+    \item $\dot{m}_{inyector}$: Flujo másico del inyector
+    \item $t_{offset}$: Tiempo muerto del inyector
+\end{itemize}
+
+\subsubsection{Control de Encendido}
+El avance de encendido se determina mediante un algoritmo multivariable:
+
+\begin{equation}
+    \theta_{\text{avance}} = f(RPM, MAP, T_{\text{motor}}, T_{\text{admisión}}, \theta_{\mathrm{TPS}})
+\end{equation}
+
+\subsection{Sistema de Drivers de Potencia}
+\subsubsection{Driver de Inyectores}
+El circuito de control de inyectores implementa una estrategia de control de corriente en dos etapas:
+
+\begin{equation}
+    I_{peak} = \frac{V_{bat}}{R_{inyector}} \cdot (1-e^{-t/\tau})
+\end{equation}
+
+\begin{equation}
+    I_{hold} = I_{peak} \cdot D_{PWM}
+\end{equation}
+
+donde $D_{PWM}$ es el ciclo de trabajo en la fase de mantenimiento.
+
+\subsubsection{Driver de Encendido}
+El sistema de encendido utiliza un circuito de control con protección contra sobretensiones:
+
+\begin{equation}
+    E_{bobina} = \frac{1}{2}LI^2_{primario}
+\end{equation}
+
+\subsection{Interfaces de Comunicación}
+\subsubsection{Protocolo de Comunicación USB}
+La comunicación USB implementa un protocolo propietario con la siguiente estructura de trama:
+
+\begin{equation}
+    Trama = [Header(8b)][Command(8b)][Length(16b)][Data(Nb)][Checksum(16b)]
+\end{equation}
+
+\subsubsection{Comunicación Bluetooth}
+El módulo Bluetooth implementa un protocolo de comunicación asíncrono con corrección de errores mediante CRC-16:
+
+\begin{equation}
+    CRC(x) = x^{16} + x^{15} + x^2 + 1
+\end{equation}
+
+\subsection{Optimización del Sistema}
+\subsubsection{Gestión de Recursos}
+El sistema implementa una estrategia de gestión de recursos basada en prioridades:
+
+\begin{equation}
+    P_{\text{tarea}} = f(\text{criticidad}, \text{deadline}, \text{período})
+\end{equation}
+
+\subsubsection{Rendimiento del Sistema}
+El rendimiento del sistema se evalúa mediante métricas específicas:
+
+\begin{equation}
+    \eta_{\text{sistema}} = \frac{\sum_{i=1}^{n} t_{\text{ejecución},i}}{t_{\text{total}}} \cdot 100\%
+\end{equation}
